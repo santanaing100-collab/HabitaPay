@@ -284,35 +284,32 @@ export const crearAdeudo = async (
 
 };
 
-export const marcarAdeudoComoPagado = async (
+ export const marcarAdeudoComoPagado = async (
   residente,
   concepto
 ) => {
 
-  const q = query(
+  const consulta = query(
     collection(db, "adeudos"),
     where("residente", "==", residente),
     where("concepto", "==", concepto)
   );
 
-  const querySnapshot =
-    await getDocs(q);
+  const resultados =
+    await getDocs(consulta);
 
-  querySnapshot.forEach(
+  resultados.forEach(
     async (documento) => {
 
       await updateDoc(
-
         doc(
           db,
           "adeudos",
           documento.id
         ),
-
         {
           estatus: "Pagado"
         }
-
       );
 
     }
