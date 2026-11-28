@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { jsPDF } from "jspdf";
 
 import {
   totalResidentes,
@@ -27,6 +28,71 @@ function Dashboard() {
     cargarDatos();
 
   }, []);
+
+  const generarReporteGeneral = () => {
+
+    const doc = new jsPDF();
+
+    const fecha = new Date().toLocaleDateString();
+
+    doc.setFillColor(41, 128, 185);
+    doc.rect(0, 0, 210, 30, "F");
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(20);
+    doc.text("HABITAPAY", 20, 20);
+
+    doc.setTextColor(0, 0, 0);
+
+    doc.setFontSize(16);
+    doc.text("Reporte General", 20, 45);
+
+    doc.setFontSize(10);
+    doc.text(`Fecha: ${fecha}`, 20, 55);
+
+    doc.line(20, 60, 190, 60);
+
+    doc.setFontSize(12);
+
+    doc.text(
+      `Residentes: ${residentes}`,
+      20,
+      80
+    );
+
+    doc.text(
+      `Pagos: ${pagos}`,
+      20,
+      95
+    );
+
+    doc.text(
+      `Adeudos: ${adeudos}`,
+      20,
+      110
+    );
+
+    doc.text(
+      `Incidencias: ${incidencias}`,
+      20,
+      125
+    );
+
+    doc.text(
+      `Total Cobrado: $${totalCobrado}`,
+      20,
+      145
+    );
+
+    doc.text(
+      `Total Adeudado: $${totalAdeudado}`,
+      20,
+      160
+    );
+
+    doc.save("Reporte-General-HabitaPay.pdf");
+
+  };
 
   const cargarDatos = async () => {
 
@@ -190,6 +256,35 @@ function Dashboard() {
           </a>
 
         </div>
+
+      </div>
+
+      <a
+        href="/cuotas"
+        className="btn btn-info w-100"
+      >
+        Cuotas Mensuales
+      </a>
+
+      <div className="col-md-3">
+
+        <button
+          className="btn btn-secondary w-100"
+          onClick={generarReporteGeneral}
+        >
+          📄 Reporte General
+        </button>
+
+      </div>
+
+      <div className="col-md-3 mb-2">
+
+        <a
+          href="/cuotas"
+          className="btn btn-info w-100"
+        >
+          Cuotas Mensuales
+        </a>
 
       </div>
 

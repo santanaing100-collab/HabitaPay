@@ -11,6 +11,7 @@ import Pagos from "./pages/Pagos";
 import Adeudos from "./pages/Adeudos";
 import EstadoCuenta from "./pages/EstadoCuenta";
 import Incidencias from "./pages/Incidencias";
+import CuotasMensuales from "./pages/CuotasMensuales";
 function App() {
   return (
     <BrowserRouter>
@@ -45,10 +46,20 @@ function App() {
           path="/estado-cuenta"
           element={<EstadoCuenta />}
         />
-        
+
         <Route
           path="/incidencias"
           element={<Incidencias />}
+        />
+
+        <Route
+          path="/cuotas"
+          element={<CuotasMensuales />}
+        />
+
+        <Route
+          path="/cuotas"
+          element={<CuotasMensuales />}
         />
 
 

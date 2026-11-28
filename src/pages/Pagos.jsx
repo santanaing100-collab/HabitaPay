@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import {
   agregarPago,
   obtenerPagos,
-  obtenerResidentes
+  obtenerResidentes,
+  marcarAdeudoComoPagado
 } from "../firebase/firestore";
 
 function Pagos() {
@@ -48,6 +49,11 @@ function Pagos() {
       fecha,
       concepto
     });
+
+    await marcarAdeudoComoPagado(
+      residente,
+      concepto
+    );
 
     await cargarPagos();
 

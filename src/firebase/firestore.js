@@ -5,7 +5,9 @@ import {
   addDoc,
   deleteDoc,
   updateDoc,
-  doc
+  doc,
+  query,
+  where
 } from "firebase/firestore";
 
 import app from "./config";
@@ -270,3 +272,51 @@ export const actualizarIncidencia = async (
   );
 
 };
+
+export const crearAdeudo = async (
+  adeudo
+) => {
+
+  await addDoc(
+    collection(db, "adeudos"),
+    adeudo
+  );
+
+};
+
+export const marcarAdeudoComoPagado = async (
+  residente,
+  concepto
+) => {
+
+  const q = query(
+    collection(db, "adeudos"),
+    where("residente", "==", residente),
+    where("concepto", "==", concepto)
+  );
+
+  const querySnapshot =
+    await getDocs(q);
+
+  querySnapshot.forEach(
+    async (documento) => {
+
+      await updateDoc(
+
+        doc(
+          db,
+          "adeudos",
+          documento.id
+        ),
+
+        {
+          estatus: "Pagado"
+        }
+
+      );
+
+    }
+  );
+
+};
+
