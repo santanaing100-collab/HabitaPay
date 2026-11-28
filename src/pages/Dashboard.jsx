@@ -4,6 +4,7 @@ import {
   totalResidentes,
   totalPagos,
   totalAdeudos,
+  totalIncidencias,
   montoTotalPagos,
   montoTotalAdeudos,
   obtenerPagosRecientes
@@ -14,8 +15,11 @@ function Dashboard() {
   const [residentes, setResidentes] = useState(0);
   const [pagos, setPagos] = useState(0);
   const [adeudos, setAdeudos] = useState(0);
+  const [incidencias, setIncidencias] = useState(0);
+
   const [totalCobrado, setTotalCobrado] = useState(0);
   const [totalAdeudado, setTotalAdeudado] = useState(0);
+
   const [pagosRecientes, setPagosRecientes] = useState([]);
 
   useEffect(() => {
@@ -29,17 +33,23 @@ function Dashboard() {
     const totalRes = await totalResidentes();
     const totalPag = await totalPagos();
     const totalAde = await totalAdeudos();
+    const totalInc = await totalIncidencias();
+
     const monto = await montoTotalPagos();
     const adeudado = await montoTotalAdeudos();
+
     const recientes = await obtenerPagosRecientes();
 
-
-
-    setTotalAdeudado(adeudado);
-    setTotalCobrado(monto); setResidentes(totalRes);
+    setResidentes(totalRes);
     setPagos(totalPag);
     setAdeudos(totalAde);
-    setPagosRecientes(recientes.slice(-5).reverse()
+    setIncidencias(totalInc);
+
+    setTotalCobrado(monto);
+    setTotalAdeudado(adeudado);
+
+    setPagosRecientes(
+      recientes.slice(-5).reverse()
     );
 
   };
@@ -50,61 +60,46 @@ function Dashboard() {
 
       <h1>Dashboard</h1>
 
+      {/* Totales */}
+
       <div className="row mt-4">
 
-        <div className="col-md-4 mb-3">
+        <div className="col-md-3 mb-3">
           <div className="card p-3 shadow">
             <h6>Residentes</h6>
             <h2>{residentes}</h2>
           </div>
         </div>
 
-        <div className="col-md-4 mb-3">
+        <div className="col-md-3 mb-3">
           <div className="card p-3 shadow">
             <h6>Pagos</h6>
             <h2>{pagos}</h2>
           </div>
         </div>
 
-        <div className="col-md-4 mb-3">
+        <div className="col-md-3 mb-3">
           <div className="card p-3 shadow">
             <h6>Adeudos</h6>
             <h2>{adeudos}</h2>
           </div>
         </div>
 
+        <div className="col-md-3 mb-3">
+          <div className="card p-3 shadow">
+            <h6>Incidencias</h6>
+            <h2>{incidencias}</h2>
+          </div>
+        </div>
+
       </div>
 
-      <div className="row mt-4">
+      {/* Totales financieros */}
 
-        <div className="col-md-4 mb-2">
-          <a
-            href="/residentes"
-            className="btn btn-primary w-100"
-          >
-            Residentes
-          </a>
-        </div>
+      <div className="row">
 
-        <div className="col-md-4 mb-2">
-          <a
-            href="/pagos"
-            className="btn btn-success w-100"
-          >
-            Pagos
-          </a>
-        </div>
+        <div className="col-md-6 mb-3">
 
-        <div className="col-md-4 mb-2">
-          <a
-            href="/adeudos"
-            className="btn btn-danger w-100"
-          >
-            Adeudos
-          </a>
-        </div>
-
-        <div className="col-md-3 mb-3">
           <div className="card p-3 shadow">
 
             <h6>Total Cobrado</h6>
@@ -114,55 +109,63 @@ function Dashboard() {
             </h2>
 
           </div>
-        </div>
-
-        <div className="card p-3 shadow">
-
-          <h6>Total Adeudado</h6>
-
-          <h2>
-            ${totalAdeudado}
-          </h2>
 
         </div>
 
-        <div className="card mt-4 p-3">
+        <div className="col-md-6 mb-3">
 
-          <h4>Últimos Pagos</h4>
+          <div className="card p-3 shadow">
 
-          <table className="table">
+            <h6>Total Adeudado</h6>
 
-            <thead>
-              <tr>
-                <th>Residente</th>
-                <th>Monto</th>
-                <th>Fecha</th>
-              </tr>
-            </thead>
+            <h2>
+              ${totalAdeudado}
+            </h2>
 
-            <tbody>
-
-              {pagosRecientes.map((pago) => (
-
-                <tr key={pago.id}>
-
-                  <td>{pago.residente}</td>
-
-                  <td>${pago.monto}</td>
-
-                  <td>{pago.fecha}</td>
-
-                </tr>
-
-              ))}
-
-            </tbody>
-
-          </table>
+          </div>
 
         </div>
 
-        <div className="col-md-4 mb-2">
+      </div>
+
+      {/* Botones */}
+
+      <div className="row mb-4">
+
+        <div className="col-md-3 mb-2">
+
+          <a
+            href="/residentes"
+            className="btn btn-primary w-100"
+          >
+            Residentes
+          </a>
+
+        </div>
+
+        <div className="col-md-3 mb-2">
+
+          <a
+            href="/pagos"
+            className="btn btn-success w-100"
+          >
+            Pagos
+          </a>
+
+        </div>
+
+        <div className="col-md-3 mb-2">
+
+          <a
+            href="/adeudos"
+            className="btn btn-danger w-100"
+          >
+            Adeudos
+          </a>
+
+        </div>
+
+        <div className="col-md-3 mb-2">
 
           <a
             href="/estado-cuenta"
@@ -172,8 +175,12 @@ function Dashboard() {
           </a>
 
         </div>
-        
-        <div className="col-md-4 mb-2">
+
+      </div>
+
+      <div className="row mb-4">
+
+        <div className="col-md-3">
 
           <a
             href="/incidencias"
@@ -183,6 +190,48 @@ function Dashboard() {
           </a>
 
         </div>
+
+      </div>
+
+      {/* Últimos pagos */}
+
+      <div className="card p-3 shadow">
+
+        <h4>Últimos Pagos</h4>
+
+        <table className="table">
+
+          <thead>
+
+            <tr>
+              <th>Residente</th>
+              <th>Monto</th>
+              <th>Fecha</th>
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            {pagosRecientes.map((pago) => (
+
+              <tr key={pago.id}>
+
+                <td>{pago.residente}</td>
+
+                <td>
+                  ${pago.monto}
+                </td>
+
+                <td>{pago.fecha}</td>
+
+              </tr>
+
+            ))}
+
+          </tbody>
+
+        </table>
 
       </div>
 

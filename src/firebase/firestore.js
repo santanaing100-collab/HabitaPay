@@ -111,6 +111,58 @@ export const agregarAdeudo = async (adeudo) => {
 };
 
 // ====================================
+// INCIDENCIAS
+// ====================================
+
+export const obtenerIncidencias = async () => {
+
+  const querySnapshot = await getDocs(
+    collection(db, "incidencias")
+  );
+
+  return querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...doc.data()
+  }));
+
+};
+
+export const agregarIncidencia = async (
+  incidencia
+) => {
+
+  await addDoc(
+    collection(db, "incidencias"),
+    incidencia
+  );
+
+};
+
+export const eliminarIncidencia = async (
+  id
+) => {
+
+  await deleteDoc(
+    doc(db, "incidencias", id)
+  );
+
+};
+
+export const actualizarEstatusIncidencia = async (
+  id,
+  estatus
+) => {
+
+  await updateDoc(
+    doc(db, "incidencias", id),
+    {
+      estatus
+    }
+  );
+
+};
+
+// ====================================
 // DASHBOARD
 // ====================================
 
@@ -154,7 +206,9 @@ export const montoTotalPagos = async () => {
 
   querySnapshot.forEach((doc) => {
 
-    total += Number(doc.data().monto) || 0;
+    total += Number(
+      doc.data().monto
+    ) || 0;
 
   });
 
@@ -172,7 +226,9 @@ export const montoTotalAdeudos = async () => {
 
   querySnapshot.forEach((doc) => {
 
-    total += Number(doc.data().monto) || 0;
+    total += Number(
+      doc.data().monto
+    ) || 0;
 
   });
 
@@ -190,5 +246,27 @@ export const obtenerPagosRecientes = async () => {
     id: doc.id,
     ...doc.data()
   }));
+
+};
+
+export const totalIncidencias = async () => {
+
+  const querySnapshot = await getDocs(
+    collection(db, "incidencias")
+  );
+
+  return querySnapshot.size;
+
+};
+
+export const actualizarIncidencia = async (
+  id,
+  datos
+) => {
+
+  await updateDoc(
+    doc(db, "incidencias", id),
+    datos
+  );
 
 };
