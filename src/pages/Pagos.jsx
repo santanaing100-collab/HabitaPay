@@ -27,7 +27,8 @@ function Pagos() {
 
   const cargarResidentes = async () => {
 
-    const datos = await obtenerResidentes();
+    const datos =
+      await obtenerResidentes();
 
     setResidentes(datos);
 
@@ -35,127 +36,179 @@ function Pagos() {
 
   const cargarPagos = async () => {
 
-    const datos = await obtenerPagos();
+    const datos =
+      await obtenerPagos();
 
     setPagos(datos);
 
   };
 
-  await agregarPago({
-    residente,
-    monto,
-    fecha,
-    concepto
-  });
+  const guardarPago = async () => {
 
-  await marcarAdeudoComoPagado(
-    residente,
-    concepto
-  );
+    if (
+      !residente ||
+      !monto ||
+      !fecha ||
+      !concepto
+    ) {
+      alert(
+        "Completa todos los campos"
+      );
+      return;
+    }
 
-  await cargarPagos();
+    await agregarPago({
 
-  setResidente("");
-  setMonto("");
-  setFecha("");
-  setConcepto("");
+      residente,
+      monto,
+      fecha,
+      concepto
 
-};
+    });
 
-return (
+    await marcarAdeudoComoPagado(
+      residente,
+      concepto
+    );
 
-  <div className="container mt-4">
+    await cargarPagos();
 
-    <h1>Pagos</h1>
+    setResidente("");
+    setMonto("");
+    setFecha("");
+    setConcepto("");
 
-    <div className="card p-4">
+    alert(
+      "Pago registrado correctamente"
+    );
 
-      <h4>Registrar Pago</h4>
+  };
 
-      <select
-        className="form-select mb-2"
-        value={residente}
-        onChange={(e) => setResidente(e.target.value)}
-      >
+  return (
 
-        <option value="">
-          Selecciona un residente
-        </option>
+    <div className="container mt-4">
 
-        {residentes.map((r) => (
+      <h1>Pagos</h1>
 
-          <option
-            key={r.id}
-            value={r.nombre}
-          >
-            {r.nombre}
+      <div className="card p-4 mb-4">
+
+        <h4>Registrar Pago</h4>
+
+        <select
+          className="form-select mb-3"
+          value={residente}
+          onChange={(e) =>
+            setResidente(
+              e.target.value
+            )
+          }
+        >
+
+          <option value="">
+            Selecciona un residente
           </option>
 
-        ))}
+          {residentes.map((r) => (
 
-      </select>
+            <option
+              key={r.id}
+              value={r.nombre}
+            >
+              {r.nombre}
+            </option>
 
-      <input
-        className="form-control mb-2"
-        placeholder="Monto"
-        value={monto}
-        onChange={(e) => setMonto(e.target.value)}
-      />
+          ))}
 
-      <input
-        type="date"
-        className="form-control mb-2"
-        value={fecha}
-        onChange={(e) => setFecha(e.target.value)}
-      />
+        </select>
 
-      <input
-        className="form-control mb-2"
-        placeholder="Concepto"
-        value={concepto}
-        onChange={(e) => setConcepto(e.target.value)}
-      />
+        <input
+          className="form-control mb-3"
+          placeholder="Monto"
+          value={monto}
+          onChange={(e) =>
+            setMonto(
+              e.target.value
+            )
+          }
+        />
 
-      <button
-        className="btn btn-success"
-        onClick={guardarPago}
-      >
-        Guardar Pago
-      </button>
+        <input
+          type="date"
+          className="form-control mb-3"
+          value={fecha}
+          onChange={(e) =>
+            setFecha(
+              e.target.value
+            )
+          }
+        />
+
+        <input
+          className="form-control mb-3"
+          placeholder="Concepto"
+          value={concepto}
+          onChange={(e) =>
+            setConcepto(
+              e.target.value
+            )
+          }
+        />
+
+        <button
+          className="btn btn-success"
+          onClick={guardarPago}
+        >
+          Guardar Pago
+        </button>
+
+      </div>
+
+      <table className="table table-striped">
+
+        <thead>
+
+          <tr>
+            <th>Residente</th>
+            <th>Monto</th>
+            <th>Fecha</th>
+            <th>Concepto</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          {pagos.map((pago) => (
+
+            <tr key={pago.id}>
+
+              <td>
+                {pago.residente}
+              </td>
+
+              <td>
+                ${pago.monto}
+              </td>
+
+              <td>
+                {pago.fecha}
+              </td>
+
+              <td>
+                {pago.concepto}
+              </td>
+
+            </tr>
+
+          ))}
+
+        </tbody>
+
+      </table>
 
     </div>
 
-    <table className="table table-striped mt-4">
-
-      <thead>
-        <tr>
-          <th>Residente</th>
-          <th>Monto</th>
-          <th>Fecha</th>
-          <th>Concepto</th>
-        </tr>
-      </thead>
-
-      <tbody>
-
-        {pagos.map((pago) => (
-
-          <tr key={pago.id}>
-            <td>{pago.residente}</td>
-            <td>${pago.monto}</td>
-            <td>{pago.fecha}</td>
-            <td>{pago.concepto}</td>
-          </tr>
-
-        ))}
-
-      </tbody>
-
-    </table>
-
-  </div>
-
-);
+  );
 
 }
 

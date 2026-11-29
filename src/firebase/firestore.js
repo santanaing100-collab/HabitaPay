@@ -190,11 +190,15 @@ export const totalPagos = async () => {
 
 export const totalAdeudos = async () => {
 
-  const querySnapshot = await getDocs(
-    collection(db, "adeudos")
-  );
+  const querySnapshot =
+    await getDocs(
+      collection(db, "adeudos")
+    );
 
-  return querySnapshot.size;
+  return querySnapshot.docs.filter(
+    (doc) =>
+      doc.data().estatus !== "Pagado"
+  ).length;
 
 };
 

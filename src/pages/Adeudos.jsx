@@ -108,19 +108,23 @@ function Adeudos() {
 
         <tbody>
 
-          {adeudos.map((adeudo) => (
+          {adeudos
+            .filter(
+              (a) => a.estatus !== "Pagado"
+            )
+            .map((adeudo) => (
 
-            <tr key={adeudo.id}>
+              <tr key={adeudo.id}>
 
-              <td>{adeudo.residente}</td>
-              <td>${adeudo.monto}</td>
-              <td>{adeudo.fechaLimite}</td>
-              <td>{adeudo.concepto}</td>
-              <td>{adeudo.estatus}</td>
+                <td>{adeudo.residente}</td>
+                <td>${adeudo.monto}</td>
+                <td>{adeudo.fechaLimite}</td>
+                <td>{adeudo.concepto}</td>
+                <td>{adeudo.estatus}</td>
 
-            </tr>
+              </tr>
 
-          ))}
+            ))}
 
         </tbody>
 
