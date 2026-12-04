@@ -288,7 +288,7 @@ export const crearAdeudo = async (
 
 };
 
- export const marcarAdeudoComoPagado = async (
+export const marcarAdeudoComoPagado = async (
   residente,
   concepto
 ) => {
@@ -321,3 +321,99 @@ export const crearAdeudo = async (
 
 };
 
+export const obtenerUsuarioPorCorreo = async (correo) => {
+
+  // Buscar administrador
+
+  const consultaUsuarios = query(
+    collection(db, "usuarios"),
+    where("correo", "==", correo)
+  );
+
+  const resultadoUsuarios =
+    await getDocs(consultaUsuarios);
+
+  if (!resultadoUsuarios.empty) {
+
+    return {
+      id: resultadoUsuarios.docs[0].id,
+      ...resultadoUsuarios.docs[0].data()
+    };
+
+  }
+
+  // Buscar socio
+
+  const consultaSocios = query(
+    collection(db, "residentes"),
+    where("correo", "==", correo)
+  );
+
+  const resultadoSocios =
+    await getDocs(consultaSocios);
+
+  if (!resultadoSocios.empty) {
+
+    return {
+      id: resultadoSocios.docs[0].id,
+      ...resultadoSocios.docs[0].data(),
+      rol: "socio"
+    };
+
+  }
+
+  return null;
+
+};
+
+export const crearComprobante = async (
+  comprobante
+) => {
+
+  await addDoc(
+    collection(
+      db,
+      "comprobantes"
+    ),
+    comprobante
+  );
+
+};
+
+export const obtenerComprobantes = async () => {
+
+  const querySnapshot =
+    await getDocs(
+      collection(
+        db,
+        "comprobantes"
+      )
+    );
+
+  return querySnapshot.docs.map(
+    (doc) => ({
+
+      id: doc.id,
+
+      ...doc.data()
+
+    })
+  );
+
+};
+
+export const aprobarComprobante =
+  async (id) => {
+
+    await updateDoc(
+      doc(
+        db,
+        "comprobantes",
+        id
+      ),
+      {
+        estatus: "Aprobado"
+      }
+    );
+
+};

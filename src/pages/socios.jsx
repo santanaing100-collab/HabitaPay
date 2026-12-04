@@ -9,7 +9,7 @@ import FormularioResidente from "../components/FormularioResidente";
 
 
 
-function Residentes() {
+function Socios() {
 
   const [residentes, setResidentes] = useState([]);
   const [residenteEditar, setResidenteEditar] = useState(null);
@@ -133,4 +133,4 @@ function Residentes() {
     </div>
   );
 }
-export default Residentes;
+export default Socios;

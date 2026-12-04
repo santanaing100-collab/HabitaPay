@@ -6,22 +6,23 @@ import {
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import Residentes from "./pages/Residentes";
+import Socios from "./pages/socios";
 import Pagos from "./pages/Pagos";
 import Adeudos from "./pages/Adeudos";
 import EstadoCuenta from "./pages/EstadoCuenta";
 import Incidencias from "./pages/Incidencias";
 import CuotasMensuales from "./pages/CuotasMensuales";
+import MiCuenta from "./pages/MiCuenta";
+import SubirComprobante from "./pages/SubirComprobante";
+import Comprobantes from "./pages/Comprobantes";
+
 function App() {
+
   return (
+
     <BrowserRouter>
 
       <Routes>
-
-        <Route
-          path="/residentes"
-          element={<Residentes />}
-        />
 
         <Route
           path="/"
@@ -32,6 +33,17 @@ function App() {
           path="/dashboard"
           element={<Dashboard />}
         />
+
+        <Route
+          path="/socios"
+          element={<Socios />}
+        />
+
+        <Route
+          path="/residentes"
+          element={<Socios />}
+        />
+
         <Route
           path="/pagos"
           element={<Pagos />}
@@ -58,15 +70,28 @@ function App() {
         />
 
         <Route
-          path="/cuotas"
-          element={<CuotasMensuales />}
+          path="/mi-cuenta"
+          element={<MiCuenta />}
         />
 
+        <Route
+          path="/subir-comprobante"
+          element={
+            <SubirComprobante />
+          }
+        />
+
+        <Route
+          path="/comprobantes"
+          element={<Comprobantes />}
+        />
 
       </Routes>
 
     </BrowserRouter>
+
   );
+
 }
 
 export default App;

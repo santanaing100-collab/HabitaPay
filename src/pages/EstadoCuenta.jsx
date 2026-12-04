@@ -116,6 +116,13 @@ function EstadoCuenta() {
 
       <h1>Estado de Cuenta</h1>
 
+      <a
+        href="/subir-comprobante"
+        className="btn btn-success w-100"
+      >
+        Subir Comprobante
+      </a>
+
       <select
         className="form-select mb-4"
         value={residente}
@@ -123,7 +130,7 @@ function EstadoCuenta() {
       >
 
         <option value="">
-          Selecciona un residente
+          Selecciona un Socio
         </option>
 
         {residentes.map((r) => (

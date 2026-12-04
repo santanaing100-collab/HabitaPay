@@ -13,6 +13,22 @@ import {
 
 function Dashboard() {
 
+  const usuario = JSON.parse(
+    localStorage.getItem("usuario")
+  );
+
+  if (
+    !usuario ||
+    usuario.rol !== "administrador"
+  ) {
+
+    window.location.href =
+      "/mi-cuenta";
+
+    return null;
+
+  }
+
   const [residentes, setResidentes] = useState(0);
   const [pagos, setPagos] = useState(0);
   const [adeudos, setAdeudos] = useState(0);
@@ -55,7 +71,7 @@ function Dashboard() {
     doc.setFontSize(12);
 
     doc.text(
-      `Residentes: ${residentes}`,
+      `Socios: ${residentes}`,
       20,
       80
     );
@@ -90,7 +106,9 @@ function Dashboard() {
       160
     );
 
-    doc.save("Reporte-General-HabitaPay.pdf");
+    doc.save(
+      "Reporte-General-HabitaPay.pdf"
+    );
 
   };
 
@@ -104,7 +122,8 @@ function Dashboard() {
     const monto = await montoTotalPagos();
     const adeudado = await montoTotalAdeudos();
 
-    const recientes = await obtenerPagosRecientes();
+    const recientes =
+      await obtenerPagosRecientes();
 
     setResidentes(totalRes);
     setPagos(totalPag);
@@ -126,41 +145,57 @@ function Dashboard() {
 
       <h1>Dashboard</h1>
 
-      {/* Totales */}
-
       <div className="row mt-4">
 
         <div className="col-md-3 mb-3">
+
           <div className="card p-3 shadow">
-            <h6>Residentes</h6>
+
+            <h6>Socios</h6>
+
             <h2>{residentes}</h2>
+
           </div>
+
         </div>
 
         <div className="col-md-3 mb-3">
+
           <div className="card p-3 shadow">
+
             <h6>Pagos</h6>
+
             <h2>{pagos}</h2>
+
           </div>
+
         </div>
 
         <div className="col-md-3 mb-3">
+
           <div className="card p-3 shadow">
+
             <h6>Adeudos</h6>
+
             <h2>{adeudos}</h2>
+
           </div>
+
         </div>
 
         <div className="col-md-3 mb-3">
+
           <div className="card p-3 shadow">
+
             <h6>Incidencias</h6>
+
             <h2>{incidencias}</h2>
+
           </div>
+
         </div>
 
       </div>
-
-      {/* Totales financieros */}
 
       <div className="row">
 
@@ -194,17 +229,15 @@ function Dashboard() {
 
       </div>
 
-      {/* Botones */}
-
       <div className="row mb-4">
 
         <div className="col-md-3 mb-2">
 
           <a
-            href="/residentes"
+            href="/socios"
             className="btn btn-primary w-100"
           >
-            Residentes
+            Socios
           </a>
 
         </div>
@@ -246,7 +279,7 @@ function Dashboard() {
 
       <div className="row mb-4">
 
-        <div className="col-md-3">
+        <div className="col-md-4 mb-2">
 
           <a
             href="/incidencias"
@@ -257,38 +290,29 @@ function Dashboard() {
 
         </div>
 
-      </div>
+        <div className="col-md-4 mb-2">
 
-      <a
-        href="/cuotas"
-        className="btn btn-info w-100"
-      >
-        Cuotas Mensuales
-      </a>
+          <a
+            href="/cuotas"
+            className="btn btn-info w-100"
+          >
+            Cuotas Mensuales
+          </a>
 
-      <div className="col-md-3">
+        </div>
 
-        <button
-          className="btn btn-secondary w-100"
-          onClick={generarReporteGeneral}
-        >
-          📄 Reporte General
-        </button>
+        <div className="col-md-4 mb-2">
 
-      </div>
+          <button
+            className="btn btn-secondary w-100"
+            onClick={generarReporteGeneral}
+          >
+            📄 Reporte General
+          </button>
 
-      <div className="col-md-3 mb-2">
-
-        <a
-          href="/cuotas"
-          className="btn btn-info w-100"
-        >
-          Cuotas Mensuales
-        </a>
+        </div>
 
       </div>
-
-      {/* Últimos pagos */}
 
       <div className="card p-3 shadow">
 
@@ -299,9 +323,13 @@ function Dashboard() {
           <thead>
 
             <tr>
-              <th>Residente</th>
+
+              <th>Socio</th>
+
               <th>Monto</th>
+
               <th>Fecha</th>
+
             </tr>
 
           </thead>
@@ -312,13 +340,17 @@ function Dashboard() {
 
               <tr key={pago.id}>
 
-                <td>{pago.residente}</td>
+                <td>
+                  {pago.residente}
+                </td>
 
                 <td>
                   ${pago.monto}
                 </td>
 
-                <td>{pago.fecha}</td>
+                <td>
+                  {pago.fecha}
+                </td>
 
               </tr>
 
@@ -327,6 +359,17 @@ function Dashboard() {
           </tbody>
 
         </table>
+
+      </div>
+
+      <div className="col-md-3 mb-2">
+
+        <a
+          href="/comprobantes"
+          className="btn btn-success w-100"
+        >
+          Comprobantes
+        </a>
 
       </div>
 

@@ -2,29 +2,70 @@ import { FaUser, FaLock, FaBuilding } from "react-icons/fa";
 import { useState } from "react";
 import { loginUser } from "../firebase/auth";
 import { useNavigate } from "react-router-dom";
+import { obtenerUsuarioPorCorreo } from "../firebase/firestore";
 function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
   const handleLogin = async () => {
+
     try {
 
-      const userCredential = await loginUser(
-        email,
-        password
+      const userCredential =
+        await loginUser(
+          email,
+          password
+        );
+
+      const usuario =
+
+        await obtenerUsuarioPorCorreo(
+          email
+        );
+
+      if (!usuario) {
+
+        alert(
+          "Usuario no encontrado"
+        );
+
+        return;
+
+      }
+
+      localStorage.setItem(
+        "usuario",
+        JSON.stringify(usuario)
       );
 
-      navigate("/dashboard");
+      if (
+        usuario.rol ===
+        "administrador"
+      ) {
 
-      console.log(userCredential.user);
+        navigate(
+          "/dashboard"
+        );
+
+      } else {
+
+        navigate(
+          "/mi-cuenta"
+        );
+
+      }
 
     } catch (error) {
 
-      alert("Correo o contraseña incorrectos");
+      alert(
+        "Correo o contraseña incorrectos"
+      );
 
       console.log(error);
+
     }
+
   };
 
   return (
@@ -36,10 +77,6 @@ function LoginForm() {
       </div>
 
       <div className="mb-3">
-        <select className="form-select">
-          <option>Administrador</option>
-          <option>Socio</option>
-        </select>
       </div>
 
       <input
