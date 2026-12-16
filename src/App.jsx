@@ -15,6 +15,7 @@ import CuotasMensuales from "./pages/CuotasMensuales";
 import MiCuenta from "./pages/MiCuenta";
 import SubirComprobante from "./pages/SubirComprobante";
 import Comprobantes from "./pages/Comprobantes";
+import DistribucionGastos from "./pages/DistribucionGastos";
 
 function App() {
 
@@ -38,6 +39,14 @@ function App() {
           path="/socios"
           element={<Socios />}
         />
+
+        <Route
+          path="/distribucion-gastos"
+          element={
+            <DistribucionGastos />
+          }
+        />
+
 
         <Route
           path="/residentes"
@@ -84,6 +93,13 @@ function App() {
         <Route
           path="/comprobantes"
           element={<Comprobantes />}
+        />
+
+        <Route
+          path="/distribucion-gastos"
+          element={
+            <DistribucionGastos />
+          }
         />
 
       </Routes>

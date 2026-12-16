@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
-  crearComprobante
+  crearComprobante,
+  obtenerAdeudos
 } from "../firebase/firestore";
 
 function SubirComprobante() {
@@ -13,20 +14,69 @@ function SubirComprobante() {
       )
     );
 
-  const [concepto,
-    setConcepto] =
-    useState("");
+  const [adeudos,
+    setAdeudos] =
+    useState([]);
+
+  const [adeudosSeleccionados,
+    setAdeudosSeleccionados] =
+    useState([]);
 
   const [referencia,
     setReferencia] =
     useState("");
 
-  const [monto,
-    setMonto] =
-    useState("");
+  useEffect(() => {
+
+    cargarAdeudos();
+
+  }, []);
+
+  const cargarAdeudos =
+    async () => {
+
+      const todosAdeudos =
+        await obtenerAdeudos();
+
+      const pendientes =
+        todosAdeudos.filter(
+          (a) =>
+            a.residente ===
+              usuario.nombre &&
+            a.estatus !==
+              "Pagado"
+        );
+
+      setAdeudos(
+        pendientes
+      );
+
+    };
+
+  const total =
+    adeudosSeleccionados.reduce(
+      (sum, item) =>
+        sum +
+        Number(
+          item.monto || 0
+        ),
+      0
+    );
 
   const guardar =
     async () => {
+
+      if (
+        adeudosSeleccionados.length === 0
+      ) {
+
+        alert(
+          "Seleccione al menos un adeudo"
+        );
+
+        return;
+
+      }
 
       await crearComprobante({
 
@@ -36,9 +86,14 @@ function SubirComprobante() {
         correo:
           usuario.correo,
 
-        concepto,
+        conceptos:
+          adeudosSeleccionados.map(
+            (a) =>
+              a.concepto
+          ),
 
-        monto,
+        montoTotal:
+          total,
 
         referencia,
 
@@ -52,8 +107,11 @@ function SubirComprobante() {
       });
 
       alert(
-        "Comprobante enviado"
+        "Comprobante enviado correctamente"
       );
+
+      window.location.href =
+        "/mi-cuenta";
 
     };
 
@@ -62,50 +120,137 @@ function SubirComprobante() {
     <div className="container mt-4">
 
       <h2>
-        Subir Comprobante
+        Pago Agrupado
       </h2>
 
-      <input
-        className="form-control mb-3"
-        placeholder="Concepto"
-        value={concepto}
-        onChange={(e) =>
-          setConcepto(
-            e.target.value
+      <div className="card p-3">
+
+        <h5>
+          Seleccione los adeudos a pagar
+        </h5>
+
+        {
+          adeudos.length ===
+          0 && (
+
+            <p>
+              No tienes adeudos pendientes.
+            </p>
+
           )
         }
-      />
 
-      <input
-        className="form-control mb-3"
-        placeholder="Monto"
-        value={monto}
-        onChange={(e) =>
-          setMonto(
-            e.target.value
+        {
+          adeudos.map(
+            (adeudo) => (
+
+              <div
+                key={
+                  adeudo.id
+                }
+                className="form-check mb-2"
+              >
+
+                <input
+                  type="checkbox"
+                  className="form-check-input"
+                  id={
+                    adeudo.id
+                  }
+                  onChange={
+                    (e) => {
+
+                      if (
+                        e.target.checked
+                      ) {
+
+                        setAdeudosSeleccionados(
+                          (prev) => [
+                            ...prev,
+                            adeudo
+                          ]
+                        );
+
+                      } else {
+
+                        setAdeudosSeleccionados(
+                          (prev) =>
+                            prev.filter(
+                              (a) =>
+                                a.id !==
+                                adeudo.id
+                            )
+                        );
+
+                      }
+
+                    }
+                  }
+                />
+
+                <label
+                  className="form-check-label"
+                  htmlFor={
+                    adeudo.id
+                  }
+                >
+
+                  <strong>
+                    {
+                      adeudo.concepto
+                    }
+                  </strong>
+
+                  {" - $"}
+
+                  {
+                    adeudo.monto
+                  }
+
+                </label>
+
+              </div>
+
+            )
           )
         }
-      />
 
-      <input
-        className="form-control mb-3"
-        placeholder="Referencia bancaria"
-        value={referencia}
-        onChange={(e) =>
-          setReferencia(
-            e.target.value
-          )
-        }
-      />
+        <hr />
 
-      <button
-        className="btn btn-success"
-        onClick={
-          guardar
-        }
-      >
-        Enviar
-      </button>
+        <h4 className="text-primary">
+
+          Total:
+          {" "}
+          ${total}
+
+        </h4>
+
+        <input
+          className="form-control mb-3"
+          placeholder="Referencia bancaria"
+          value={
+            referencia
+          }
+          onChange={
+            (e) =>
+              setReferencia(
+                e.target.value
+              )
+          }
+        />
+
+        <button
+          className="btn btn-success"
+          onClick={
+            guardar
+          }
+        >
+
+          Enviar Comprobante
+
+        </button>
+
+      </div>
 
     </div>
 

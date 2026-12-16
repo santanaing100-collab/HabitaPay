@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { jsPDF } from "jspdf";
+import Sidebar from "../components/Sidebar";
 
 import {
   totalResidentes,
@@ -21,12 +22,8 @@ function Dashboard() {
     !usuario ||
     usuario.rol !== "administrador"
   ) {
-
-    window.location.href =
-      "/mi-cuenta";
-
+    window.location.href = "/mi-cuenta";
     return null;
-
   }
 
   const [residentes, setResidentes] = useState(0);
@@ -37,19 +34,56 @@ function Dashboard() {
   const [totalCobrado, setTotalCobrado] = useState(0);
   const [totalAdeudado, setTotalAdeudado] = useState(0);
 
-  const [pagosRecientes, setPagosRecientes] = useState([]);
+  const [pagosRecientes, setPagosRecientes] =
+    useState([]);
 
   useEffect(() => {
-
     cargarDatos();
-
   }, []);
+
+  const cargarDatos = async () => {
+
+    const totalRes =
+      await totalResidentes();
+
+    const totalPag =
+      await totalPagos();
+
+    const totalAde =
+      await totalAdeudos();
+
+    const totalInc =
+      await totalIncidencias();
+
+    const monto =
+      await montoTotalPagos();
+
+    const adeudado =
+      await montoTotalAdeudos();
+
+    const recientes =
+      await obtenerPagosRecientes();
+
+    setResidentes(totalRes);
+    setPagos(totalPag);
+    setAdeudos(totalAde);
+    setIncidencias(totalInc);
+
+    setTotalCobrado(monto);
+    setTotalAdeudado(adeudado);
+
+    setPagosRecientes(
+      recientes.slice(-5).reverse()
+    );
+
+  };
 
   const generarReporteGeneral = () => {
 
     const doc = new jsPDF();
 
-    const fecha = new Date().toLocaleDateString();
+    const fecha =
+      new Date().toLocaleDateString();
 
     doc.setFillColor(41, 128, 185);
     doc.rect(0, 0, 210, 30, "F");
@@ -61,12 +95,25 @@ function Dashboard() {
     doc.setTextColor(0, 0, 0);
 
     doc.setFontSize(16);
-    doc.text("Reporte General", 20, 45);
+    doc.text(
+      "Reporte General",
+      20,
+      45
+    );
 
     doc.setFontSize(10);
-    doc.text(`Fecha: ${fecha}`, 20, 55);
+    doc.text(
+      `Fecha: ${fecha}`,
+      20,
+      55
+    );
 
-    doc.line(20, 60, 190, 60);
+    doc.line(
+      20,
+      60,
+      190,
+      60
+    );
 
     doc.setFontSize(12);
 
@@ -112,199 +159,138 @@ function Dashboard() {
 
   };
 
-  const cargarDatos = async () => {
-
-    const totalRes = await totalResidentes();
-    const totalPag = await totalPagos();
-    const totalAde = await totalAdeudos();
-    const totalInc = await totalIncidencias();
-
-    const monto = await montoTotalPagos();
-    const adeudado = await montoTotalAdeudos();
-
-    const recientes =
-      await obtenerPagosRecientes();
-
-    setResidentes(totalRes);
-    setPagos(totalPag);
-    setAdeudos(totalAde);
-    setIncidencias(totalInc);
-
-    setTotalCobrado(monto);
-    setTotalAdeudado(adeudado);
-
-    setPagosRecientes(
-      recientes.slice(-5).reverse()
-    );
-
-  };
-
   return (
 
-    <div className="container mt-4">
+    <div className="d-flex flex-column flex-md-row">
 
-      <h1>Dashboard</h1>
+      <Sidebar />
 
-      <div className="row mt-4">
+      <div className="container-fluid p-4">
 
-        <div className="col-md-3 mb-3">
+        <h1>Dashboard</h1>
 
-          <div className="card p-3 shadow">
+        <div className="alert alert-primary shadow-sm border-0 mb-4">
 
-            <h6>Socios</h6>
+          <h4 className="mb-1">
 
-            <h2>{residentes}</h2>
+            Bienvenido {usuario.nombre}
+
+          </h4>
+
+          <small>
+
+            Panel de administración de mesa direactiva.
+
+          </small>
+
+        </div>
+
+        <div className="row mt-4">
+
+          <div className="col-md-3 mb-3">
+
+            <div className="card p-3 shadow border-0 bg-primary text-white">
+
+              <h6>👥 Socios</h6>
+
+              <h2>{residentes}</h2>
+
+            </div>
+
+          </div>
+
+          <div className="col-md-3 mb-3">
+
+            <div className="card p-3 shadow border-0 bg-success text-white">
+
+              <h6>💳 Pagos</h6>
+
+              <h2>{pagos}</h2>
+
+            </div>
+
+          </div>
+
+          <div className="col-md-3 mb-3">
+
+            <div className="card p-3 shadow border-0 bg-danger text-white">
+
+              <h6>💰 Adeudos</h6>
+
+              <h2>{adeudos}</h2>
+
+            </div>
+
+          </div>
+
+          <div className="col-md-3 mb-3">
+
+            <div className="card p-3 shadow border-0 bg-warning">
+
+              <h6>⚠️ Incidencias</h6>
+
+              <h2>{incidencias}</h2>
+
+            </div>
 
           </div>
 
         </div>
 
-        <div className="col-md-3 mb-3">
+        <div className="row">
 
-          <div className="card p-3 shadow">
+          <div className="col-md-6 mb-3">
 
-            <h6>Pagos</h6>
+            <div className="card shadow border-0 bg-success text-white p-3">
 
-            <h2>{pagos}</h2>
+              <h6>💵 Total Cobrado</h6>
+
+              <h2>${totalCobrado}</h2>
+
+            </div>
+
+          </div>
+
+          <div className="col-md-6 mb-3">
+
+            <div className="card shadow border-0 bg-danger text-white p-3">
+
+              <h6>📉 Total Adeudado</h6>
+
+              <h2>${totalAdeudado}</h2>
+
+            </div>
 
           </div>
 
         </div>
 
-        <div className="col-md-3 mb-3">
+        <div className="card shadow border-0 p-3 mb-4">
 
-          <div className="card p-3 shadow">
+          <h4>
+            Resumen Financiero
+          </h4>
 
-            <h6>Adeudos</h6>
+          <hr />
 
-            <h2>{adeudos}</h2>
+          <p>
+            💵 Cobrado: ${totalCobrado}
+          </p>
 
-          </div>
+          <p>
+            📉 Adeudado: ${totalAdeudado}
+          </p>
 
-        </div>
-
-        <div className="col-md-3 mb-3">
-
-          <div className="card p-3 shadow">
-
-            <h6>Incidencias</h6>
-
-            <h2>{incidencias}</h2>
-
-          </div>
+          <p>
+            👥 Socios: {residentes}
+          </p>
 
         </div>
 
-      </div>
-
-      <div className="row">
-
-        <div className="col-md-6 mb-3">
-
-          <div className="card p-3 shadow">
-
-            <h6>Total Cobrado</h6>
-
-            <h2>
-              ${totalCobrado}
-            </h2>
-
-          </div>
-
-        </div>
-
-        <div className="col-md-6 mb-3">
-
-          <div className="card p-3 shadow">
-
-            <h6>Total Adeudado</h6>
-
-            <h2>
-              ${totalAdeudado}
-            </h2>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <div className="row mb-4">
-
-        <div className="col-md-3 mb-2">
-
-          <a
-            href="/socios"
-            className="btn btn-primary w-100"
-          >
-            Socios
-          </a>
-
-        </div>
-
-        <div className="col-md-3 mb-2">
-
-          <a
-            href="/pagos"
-            className="btn btn-success w-100"
-          >
-            Pagos
-          </a>
-
-        </div>
-
-        <div className="col-md-3 mb-2">
-
-          <a
-            href="/adeudos"
-            className="btn btn-danger w-100"
-          >
-            Adeudos
-          </a>
-
-        </div>
-
-        <div className="col-md-3 mb-2">
-
-          <a
-            href="/estado-cuenta"
-            className="btn btn-dark w-100"
-          >
-            Estado de Cuenta
-          </a>
-
-        </div>
-
-      </div>
-
-      <div className="row mb-4">
-
-        <div className="col-md-4 mb-2">
-
-          <a
-            href="/incidencias"
-            className="btn btn-warning w-100"
-          >
-            Incidencias
-          </a>
-
-        </div>
-
-        <div className="col-md-4 mb-2">
-
-          <a
-            href="/cuotas"
-            className="btn btn-info w-100"
-          >
-            Cuotas Mensuales
-          </a>
-
-        </div>
-
-        <div className="col-md-4 mb-2">
+        <div className="mb-4">
 
           <button
-            className="btn btn-secondary w-100"
+            className="btn btn-secondary"
             onClick={generarReporteGeneral}
           >
             📄 Reporte General
@@ -312,64 +298,51 @@ function Dashboard() {
 
         </div>
 
-      </div>
+        <div className="card p-3 shadow">
 
-      <div className="card p-3 shadow">
+          <h4>Últimos Pagos</h4>
 
-        <h4>Últimos Pagos</h4>
+          <table className="table">
 
-        <table className="table">
+            <thead>
 
-          <thead>
+              <tr>
 
-            <tr>
-
-              <th>Socio</th>
-
-              <th>Monto</th>
-
-              <th>Fecha</th>
-
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            {pagosRecientes.map((pago) => (
-
-              <tr key={pago.id}>
-
-                <td>
-                  {pago.residente}
-                </td>
-
-                <td>
-                  ${pago.monto}
-                </td>
-
-                <td>
-                  {pago.fecha}
-                </td>
+                <th>Socio</th>
+                <th>Monto</th>
+                <th>Fecha</th>
 
               </tr>
 
-            ))}
+            </thead>
 
-          </tbody>
+            <tbody>
 
-        </table>
+              {pagosRecientes.map((pago) => (
 
-      </div>
+                <tr key={pago.id}>
 
-      <div className="col-md-3 mb-2">
+                  <td>
+                    {pago.residente}
+                  </td>
 
-        <a
-          href="/comprobantes"
-          className="btn btn-success w-100"
-        >
-          Comprobantes
-        </a>
+                  <td>
+                    ${pago.monto}
+                  </td>
+
+                  <td>
+                    {pago.fecha}
+                  </td>
+
+                </tr>
+
+              ))}
+
+            </tbody>
+
+          </table>
+
+        </div>
 
       </div>
 

@@ -380,6 +380,45 @@ export const crearComprobante = async (
 
 };
 
+
+export const obtenerResidentesActivos =
+  async () => {
+
+    const querySnapshot =
+      await getDocs(
+        collection(
+          db,
+          "residentes"
+        )
+      );
+
+    return querySnapshot.docs.map(
+      (doc) => ({
+
+        id: doc.id,
+
+        ...doc.data()
+
+      })
+    );
+
+};
+
+export const crearGasto = async (
+  gasto
+) => {
+
+  await addDoc(
+    collection(
+      db,
+      "gastos"
+    ),
+    gasto
+  );
+
+};
+
+
 export const obtenerComprobantes = async () => {
 
   const querySnapshot =

@@ -89,13 +89,16 @@ function Comprobantes() {
                     {item.residente}
                   </td>
 
-                  <td>
-                    {item.concepto}
-                  </td>
+                  {
+                    item.conceptos
+                      ? item.conceptos.join(", ")
+                      : item.concepto
+                  }
 
-                  <td>
-                    ${item.monto}
-                  </td>
+                  ${
+                    item.montoTotal ||
+                    item.monto
+                  }
 
                   <td>
                     {item.referencia}
@@ -106,7 +109,7 @@ function Comprobantes() {
                     <span
                       className={
                         item.estatus ===
-                        "Pendiente"
+                          "Pendiente"
                           ? "badge bg-warning text-dark"
                           : "badge bg-success"
                       }
@@ -120,7 +123,7 @@ function Comprobantes() {
 
                     {
                       item.estatus ===
-                        "Pendiente" && (
+                      "Pendiente" && (
 
                         <button
                           className="btn btn-success btn-sm"

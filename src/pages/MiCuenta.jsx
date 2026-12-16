@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 import {
   obtenerPagos,
   obtenerAdeudos,
@@ -7,125 +8,218 @@ import {
 
 function MiCuenta() {
 
-  const usuarioStorage =
-  JSON.parse(
-    localStorage.getItem(
-      "usuario"
-    )
-  );
-
-if (
-  !usuarioStorage
-) {
-
-  window.location.href =
-    "/";
-
-  return null;
-
-}
+  // =====================================
+  // ESTADOS
+  // =====================================
 
   const [usuario, setUsuario] = useState(null);
+
   const [misPagos, setMisPagos] = useState([]);
+
   const [misAdeudos, setMisAdeudos] = useState([]);
+
   const [misIncidencias, setMisIncidencias] = useState([]);
 
-  const [saldoPendiente, setSaldoPendiente] =
-    useState(0);
+  const [saldoPendiente, setSaldoPendiente] = useState(0);
 
-  useEffect(() => {
+  const [cargando, setCargando] = useState(true);
 
-    cargarDatos();
+  const [error, setError] = useState("");
 
-  }, []);
+  // =====================================
+  // FORMATO DE MONEDA
+  // =====================================
 
-  const cargarDatos = async () => {
+  const formatoMoneda = (valor) => {
 
-    const usuarioGuardado =
-      JSON.parse(
-        localStorage.getItem(
-          "usuario"
-        )
-      );
+    const numero = Number(valor || 0);
 
-    if (!usuarioGuardado) return;
-
-    setUsuario(usuarioGuardado);
-
-    const pagos =
-      await obtenerPagos();
-
-    const adeudos =
-      await obtenerAdeudos();
-
-    const incidencias =
-      await obtenerIncidencias();
-
-    const pagosUsuario =
-      pagos.filter(
-        (p) =>
-          p.residente ===
-          usuarioGuardado.nombre
-      );
-
-    const adeudosUsuario =
-      adeudos.filter(
-        (a) =>
-          a.residente ===
-          usuarioGuardado.nombre
-      );
-
-    const incidenciasUsuario =
-      incidencias.filter(
-        (i) =>
-          i.residente ===
-          usuarioGuardado.nombre
-      );
-
-    setMisPagos(pagosUsuario);
-    setMisAdeudos(adeudosUsuario);
-    setMisIncidencias(
-      incidenciasUsuario
-    );
-
-    const pendiente =
-      adeudosUsuario
-        .filter(
-          (a) =>
-            a.estatus !== "Pagado"
-        )
-        .reduce(
-          (total, adeudo) =>
-            total +
-            Number(
-              adeudo.monto || 0
-            ),
-          0
-        );
-
-    setSaldoPendiente(
-      pendiente
-    );
+    return numero.toLocaleString("es-MX", {
+      style: "currency",
+      currency: "MXN",
+      minimumFractionDigits: 2
+    });
 
   };
 
+  // =====================================
+  // CARGAR DATOS
+  // =====================================
+
+  useEffect(() => {
+
+    let activo = true;
+
+    const cargarDatos = async () => {
+
+      let usuarioGuardado = null;
+
+      try {
+
+        const datos = localStorage.getItem("usuario");
+
+        usuarioGuardado = datos
+          ? JSON.parse(datos)
+          : null;
+
+      } catch (error) {
+
+        console.error("Error al leer la sesión:", error);
+
+      }
+
+      if (!usuarioGuardado) {
+
+        window.location.replace("/");
+
+        return;
+
+      }
+
+      if (!activo) return;
+
+      setUsuario(usuarioGuardado);
+
+      try {
+
+        const [
+          pagos,
+          adeudos,
+          incidencias
+        ] = await Promise.all([
+
+          obtenerPagos(),
+
+          obtenerAdeudos(),
+
+          obtenerIncidencias()
+
+        ]);
+
+        if (!activo) return;
+
+        const pagosUsuario = (pagos || []).filter(
+          (p) =>
+            p.residente === usuarioGuardado.nombre
+        );
+
+        const adeudosUsuario = (adeudos || []).filter(
+          (a) =>
+            a.residente === usuarioGuardado.nombre
+        );
+
+        const incidenciasUsuario = (incidencias || []).filter(
+          (i) =>
+            i.residente === usuarioGuardado.nombre
+        );
+
+        setMisPagos(pagosUsuario);
+
+        setMisAdeudos(adeudosUsuario);
+
+        setMisIncidencias(incidenciasUsuario);
+
+        // =====================================
+        // CALCULAR SALDO PENDIENTE
+        // =====================================
+
+        const pendiente = adeudosUsuario
+
+          .filter(
+            (a) =>
+              String(a.estatus || "")
+                .toLowerCase() !== "pagado"
+          )
+
+          .reduce(
+            (total, adeudo) =>
+              total + Number(adeudo.monto || 0),
+            0
+          );
+
+        setSaldoPendiente(pendiente);
+
+      } catch (error) {
+
+        console.error(
+          "Error al cargar Mi Cuenta:",
+          error
+        );
+
+        if (activo) {
+
+          setError(
+            "No se pudo cargar la información. Intenta actualizar la página."
+          );
+
+        }
+
+      } finally {
+
+        if (activo) {
+
+          setCargando(false);
+
+        }
+
+      }
+
+    };
+
+    cargarDatos();
+
+    return () => {
+
+      activo = false;
+
+    };
+
+  }, []);
+
+  // =====================================
+  // CERRAR SESIÓN
+  // =====================================
+
   const cerrarSesion = () => {
 
-    localStorage.removeItem(
-      "usuario"
-    );
+    localStorage.removeItem("usuario");
 
     window.location.href = "/";
 
   };
 
-  if (!usuario) {
+  // =====================================
+  // CALCULAR TOTAL PAGADO
+  // =====================================
+
+  const totalPagado = misPagos.reduce(
+    (total, pago) =>
+      total + Number(pago.monto || 0),
+    0
+  );
+
+  // =====================================
+  // PANTALLA DE CARGA
+  // =====================================
+
+  if (cargando) {
 
     return (
 
-      <div className="container mt-5">
+      <div className="container mt-5 text-center">
 
-        <h3>Cargando...</h3>
+        <div
+          className="spinner-border text-primary"
+          role="status"
+        >
+          <span className="visually-hidden">
+            Cargando...
+          </span>
+        </div>
+
+        <h5 className="mt-3">
+          Cargando información...
+        </h5>
 
       </div>
 
@@ -133,87 +227,124 @@ if (
 
   }
 
-  const totalPagado =
-    misPagos.reduce(
-      (total, pago) =>
-        total +
-        Number(
-          pago.monto || 0
-        ),
-      0
-    );
+  if (!usuario) {
+
+    return null;
+
+  }
+
+  // =====================================
+  // PANTALLA PRINCIPAL
+  // =====================================
 
   return (
 
-    <div className="container mt-4">
+    <div className="container mt-4 mb-5">
 
-      <h1>
-        Bienvenido,
-        {" "}
-        {usuario.nombre}
-      </h1>
+      {/* =====================================
+          BIENVENIDA
+      ===================================== */}
 
-      <div className="card p-3 mb-4">
+      <div className="alert alert-primary shadow-sm border-0 mb-4">
 
-        <h4>
-          Información del Socio
+        <h3 className="mb-1">
+
+          👋 Bienvenido, {usuario.nombre}
+
+        </h3>
+
+        <small>
+          Portal del vecino | Ferrocarriles Nacionales 830
+        </small>
+
+      </div>
+
+      {error && (
+
+        <div className="alert alert-danger">
+          {error}
+        </div>
+
+      )}
+
+      {/* =====================================
+          INFORMACIÓN DEL SOCIO
+      ===================================== */}
+
+      <div className="card shadow-sm border-0 p-3 mb-4">
+
+        <h4 className="mb-3">
+          👤 Información del Socio
         </h4>
 
         <p>
-          <strong>Nombre:</strong>
-          {" "}
+          <strong>Nombre:</strong>{" "}
           {usuario.nombre}
         </p>
 
         <p>
-          <strong>Correo:</strong>
-          {" "}
-          {usuario.correo}
+          <strong>Correo:</strong>{" "}
+          {usuario.correo || "No registrado"}
         </p>
 
-        <p>
-          <strong>Rol:</strong>
-          {" "}
+        <p className="mb-0">
+          <strong>Rol:</strong>{" "}
           {usuario.rol}
         </p>
 
       </div>
 
+      {/* =====================================
+          TARJETAS ESTADÍSTICAS
+      ===================================== */}
+
       <div className="row mb-4">
 
+        {/* TOTAL PAGADO */}
+
         <div className="col-md-3 mb-3">
 
-          <div className="card p-3 shadow">
+          <div className="card h-100 p-3 shadow border-0 bg-success text-white">
 
-            <h6>💰 Total Pagado</h6>
+            <h6>
+              💰 Total Pagado
+            </h6>
 
-            <h2 className="text-success">
-              ${totalPagado}
+            <h2 className="text-white">
+              {formatoMoneda(totalPagado)}
             </h2>
 
           </div>
 
         </div>
 
+        {/* SALDO PENDIENTE */}
+
         <div className="col-md-3 mb-3">
 
-          <div className="card p-3 shadow">
+          <div className="card h-100 p-3 shadow border-0 bg-danger text-white">
 
-            <h6>⚠️ Saldo Pendiente</h6>
+            <h6>
+              ⚠️ Saldo Pendiente
+            </h6>
 
-            <h2 className="text-danger">
-              ${saldoPendiente}
+            <h2 className="text-white">
+              {formatoMoneda(saldoPendiente)}
             </h2>
 
           </div>
 
         </div>
+
+        {/* ADEUDOS */}
 
         <div className="col-md-2 mb-3">
 
-          <div className="card p-3 shadow">
+          <div className="card h-100 p-3 shadow border-0 bg-warning">
 
-            <h6>Adeudos</h6>
+            <h6>
+              📄 Adeudos
+            </h6>
 
             <h2>
               {misAdeudos.length}
@@ -223,11 +354,15 @@ if (
 
         </div>
 
+        {/* PAGOS */}
+
         <div className="col-md-2 mb-3">
 
-          <div className="card p-3 shadow">
+          <div className="card h-100 p-3 shadow border-0 bg-primary text-white">
 
-            <h6>Pagos</h6>
+            <h6>
+              💳 Pagos
+            </h6>
 
             <h2>
               {misPagos.length}
@@ -237,11 +372,15 @@ if (
 
         </div>
 
+        {/* INCIDENCIAS */}
+
         <div className="col-md-2 mb-3">
 
-          <div className="card p-3 shadow">
+          <div className="card h-100 p-3 shadow border-0 bg-info text-dark">
 
-            <h6>Incidencias</h6>
+            <h6>
+              ⚠️ Incidencias
+            </h6>
 
             <h2>
               {misIncidencias.length}
@@ -253,201 +392,318 @@ if (
 
       </div>
 
+      {/* =====================================
+          ACCESOS RÁPIDOS
+      ===================================== */}
+
       <div className="row mb-4">
 
-        <div className="col-md-4">
+        <div className="col-md-4 mb-2">
 
           <a
             href="/estado-cuenta"
             className="btn btn-dark w-100"
           >
-            Estado de Cuenta
+            📑 Estado de Cuenta
           </a>
 
         </div>
 
-        <div className="col-md-4">
+        <div className="col-md-4 mb-2">
 
           <a
             href="/incidencias"
             className="btn btn-warning w-100"
           >
-            Reportar Incidencia
+            ⚠️ Reportar Incidencia
           </a>
 
         </div>
 
-        <div className="col-md-4">
+        <div className="col-md-4 mb-2">
 
           <button
+            type="button"
             className="btn btn-danger w-100"
-            onClick={
-              cerrarSesion
-            }
+            onClick={cerrarSesion}
           >
-            Cerrar Sesión
+            🚪 Cerrar Sesión
           </button>
 
         </div>
 
       </div>
 
-      <div className="card p-3 mb-4">
+      {/* =====================================
+          RESUMEN PERSONAL
+      ===================================== */}
+
+      <div className="card shadow border-0 p-3 mb-4">
 
         <h4>
-          Mis Adeudos
+          📊 Mi Resumen
         </h4>
 
-        <table className="table">
+        <hr />
 
-          <thead>
+        <p>
+          ✅ Total pagado:{" "}
+          <strong className="text-success">
+            {formatoMoneda(totalPagado)}
+          </strong>
+        </p>
 
-            <tr>
+        <p>
+          ⚠️ Saldo pendiente:{" "}
+          <strong className="text-danger">
+            {formatoMoneda(saldoPendiente)}
+          </strong>
+        </p>
 
-              <th>
-                Concepto
-              </th>
-
-              <th>
-                Monto
-              </th>
-
-              <th>
-                Fecha Límite
-              </th>
-
-              <th>
-                Estatus
-              </th>
-
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-            {misAdeudos.map(
-              (adeudo) => (
-
-                <tr
-                  key={
-                    adeudo.id
-                  }
-                >
-
-                  <td>
-                    {
-                      adeudo.concepto
-                    }
-                  </td>
-
-                  <td>
-                    $
-                    {
-                      adeudo.monto
-                    }
-                  </td>
-
-                  <td>
-                    {
-                      adeudo.fechaLimite
-                    }
-                  </td>
-
-                  <td>
-
-                    <span
-                      className={
-                        adeudo.estatus ===
-                        "Pagado"
-                          ? "badge bg-success"
-                          : "badge bg-danger"
-                      }
-                    >
-                      {
-                        adeudo.estatus
-                      }
-                    </span>
-
-                  </td>
-
-                </tr>
-
-              )
-            )}
-
-          </tbody>
-
-        </table>
+        <p className="mb-0">
+          📄 Adeudos registrados:{" "}
+          <strong>
+            {misAdeudos.length}
+          </strong>
+        </p>
 
       </div>
 
-      <div className="card p-3">
+      {/* =====================================
+          MIS ADEUDOS
+      ===================================== */}
 
-        <h4>
-          Mis Pagos
+      <div className="card shadow border-0 p-3 mb-4">
+
+        <h4 className="mb-3">
+          💰 Mis Adeudos
         </h4>
 
-        <table className="table">
+        {misAdeudos.length === 0 ? (
 
-          <thead>
+          <div className="alert alert-success">
+            ✅ No tienes adeudos registrados.
+          </div>
 
-            <tr>
+        ) : (
 
-              <th>
-                Fecha
-              </th>
+          <div className="row">
 
-              <th>
-                Monto
-              </th>
+            {misAdeudos.map((adeudo, indice) => {
 
-              <th>
-                Concepto
-              </th>
+              const estatus =
+                adeudo.estatus || "Pendiente";
 
-            </tr>
+              const estadoNormalizado =
+                String(estatus).trim().toLowerCase();
 
-          </thead>
+              const pagado =
+                estadoNormalizado === "pagado";
 
-          <tbody>
+              const revision = [
+                "en revisión",
+                "en revision"
+              ].includes(estadoNormalizado);
 
-            {misPagos.map(
-              (pago) => (
+              const color = pagado
+                ? "success"
+                : revision
+                ? "warning"
+                : "danger";
 
-                <tr
-                  key={
-                    pago.id
-                  }
+              return (
+
+                <div
+                  className="col-12 col-lg-6 mb-3"
+                  key={adeudo.id || indice}
                 >
 
-                  <td>
-                    {
-                      pago.fecha
-                    }
-                  </td>
+                  <div className="card h-100 shadow-sm border-0">
 
-                  <td>
-                    $
-                    {
-                      pago.monto
-                    }
-                  </td>
+                    <div className="card-body">
 
-                  <td>
-                    {
-                      pago.concepto
-                    }
+                      <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+
+                        <h5 className="mb-0">
+                          📄 {adeudo.concepto}
+                        </h5>
+
+                        <span
+                          className={`badge bg-${color} ${
+                            revision ? "text-dark" : ""
+                          }`}
+                        >
+                          {estatus}
+                        </span>
+
+                      </div>
+
+                      <h3 className="text-primary">
+
+                        {formatoMoneda(
+                          adeudo.monto
+                        )}
+
+                      </h3>
+
+                      <p className="text-muted mb-2">
+
+                        📅 Fecha límite:{" "}
+
+                        {adeudo.fechaLimite ||
+                          "No especificada"}
+
+                      </p>
+
+                      {/* DETALLE DE GASTOS */}
+
+                      {Array.isArray(adeudo.detalle) &&
+                        adeudo.detalle.length > 0 && (
+
+                          <details className="mt-3">
+
+                            <summary
+                              className="text-primary"
+                              style={{
+                                cursor: "pointer",
+                                fontWeight: "bold"
+                              }}
+                            >
+                              🧾 Ver detalle del gasto
+                            </summary>
+
+                            <div className="bg-light rounded p-3 mt-2">
+
+                              <ul className="list-group list-group-flush">
+
+                                {adeudo.detalle.map(
+                                  (item, index) => (
+
+                                    <li
+                                      key={index}
+                                      className="list-group-item bg-transparent d-flex justify-content-between gap-2"
+                                    >
+
+                                      <span>
+                                        {item.descripcion}
+                                      </span>
+
+                                      <strong>
+                                        {formatoMoneda(
+                                          item.monto
+                                        )}
+                                      </strong>
+
+                                    </li>
+
+                                  )
+                                )}
+
+                              </ul>
+
+                              <small className="text-muted d-block mt-3">
+
+                                Los conceptos muestran el gasto
+                                original. El importe superior
+                                corresponde a tu aportación.
+
+                              </small>
+
+                            </div>
+
+                          </details>
+
+                        )}
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              );
+
+            })}
+
+          </div>
+
+        )}
+
+      </div>
+
+      {/* =====================================
+          MIS PAGOS
+      ===================================== */}
+
+      <div className="card shadow border-0 p-3 mb-4">
+
+        <h4 className="mb-3">
+          💳 Mis Pagos
+        </h4>
+
+        <div className="table-responsive">
+
+          <table className="table table-striped table-hover align-middle">
+
+            <thead className="table-dark">
+
+              <tr>
+
+                <th>Fecha</th>
+
+                <th>Monto</th>
+
+                <th>Concepto</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {misPagos.length === 0 ? (
+
+                <tr>
+
+                  <td colSpan="3" className="text-center text-muted py-4">
+
+                    No tienes pagos registrados.
+
                   </td>
 
                 </tr>
 
-              )
-            )}
+              ) : (
 
-          </tbody>
+                misPagos.map((pago, indice) => (
 
-        </table>
+                  <tr key={pago.id || indice}>
+
+                    <td>
+                      {pago.fecha || "Sin fecha"}
+                    </td>
+
+                    <td className="text-success fw-bold">
+
+                      {formatoMoneda(pago.monto)}
+
+                    </td>
+
+                    <td>
+                      {pago.concepto || "Sin concepto"}
+                    </td>
+
+                  </tr>
+
+                ))
+
+              )}
+
+            </tbody>
+
+          </table>
+
+        </div>
 
       </div>
 
