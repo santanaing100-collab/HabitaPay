@@ -16,7 +16,9 @@ function Sidebar() {
     { nombre: "Comprobantes", icono: "📄", ruta: "/comprobantes" },
     { nombre: "Gastos", icono: "🏗️", ruta: "/distribucion-gastos" },
     { nombre: "Incidencias", icono: "⚠️", ruta: "/incidencias" },
-    { nombre: "Estado de Cuenta", icono: "📑", ruta: "/estado-cuenta" }
+    { nombre: "Estado de Cuenta", icono: "📑", ruta: "/estado-cuenta" },
+    { nombre: "Informe Mensual",icono: "📊", ruta: "/informe-mensual"
+},
   ];
 
   const rutaActual = window.location.pathname;
@@ -162,7 +164,9 @@ function Sidebar() {
             🚪 Cerrar sesión
           </button>
 
+
         </nav>
+
 
       </aside>
     </>

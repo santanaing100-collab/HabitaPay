@@ -16,6 +16,7 @@ import MiCuenta from "./pages/MiCuenta";
 import SubirComprobante from "./pages/SubirComprobante";
 import Comprobantes from "./pages/Comprobantes";
 import DistribucionGastos from "./pages/DistribucionGastos";
+import InformeMensual from "./pages/InformeMensual";
 
 function App() {
 
@@ -100,6 +101,11 @@ function App() {
           element={
             <DistribucionGastos />
           }
+        />
+
+        <Route
+          path="/informe-mensual"
+          element={<InformeMensual />}
         />
 
       </Routes>
